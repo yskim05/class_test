@@ -197,8 +197,8 @@
     appEl.innerHTML = `
       <div class="login-wrap">
         <div class="login-card">
-          <div style="text-align:center; margin-bottom:18px;">
-            <div style="font-size:2.2rem;">👾</div>
+          <div class="login-brand">
+            <div class="logo">👾</div>
             <h1 style="margin:6px 0 4px;">${esc(state.classroom.name)}</h1>
             <p class="muted" style="margin:0;">학급코드 없이 이름과 4자리 PIN으로 바로 로그인하세요</p>
           </div>
@@ -348,8 +348,8 @@
             session.role === 'student'
               ? `
             <div style="display:flex; gap:8px; margin-top:14px;">
-              <button class="btn btn-sm" style="flex:1; background:#fff; color:#4f46e5;" id="go-avatar-btn">🎨 캐릭터 꾸미기</button>
-              <button class="btn btn-sm" style="flex:1; background:rgba(255,255,255,0.2); color:#fff;" id="go-shop-btn">🏷️ 칭호샵 가기</button>
+              <button class="btn btn-sm" style="flex:1;" id="go-avatar-btn">🎨 캐릭터 꾸미기</button>
+              <button class="btn btn-sm" style="flex:1;" id="go-shop-btn">🏷️ 칭호샵 가기</button>
             </div>
           `
               : ''
@@ -1696,5 +1696,3 @@
   // Init
   render();
 })();
-
-
