@@ -306,9 +306,6 @@ button, input, select, textarea {
 .account { gap: 16px; font-size: 14px; }
 .balance { font-weight: 700; color: var(--amber); }
 .workspace {
-  display: grid;
-  grid-template-columns: 212px minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 48px);
   max-width: 1248px;
   margin: auto;
   padding: 0 24px;
@@ -316,18 +313,20 @@ button, input, select, textarea {
 .topnav {
   position: sticky;
   top: 68px;
-  align-self: start;
-  height: calc(100dvh - 68px);
-  overflow-y: auto;
-  border-right: 1px solid var(--border);
-  padding: 26px 18px 20px 0;
+  z-index: 19;
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
 }
 .nav-item {
   position: relative;
-  width: 100%;
-  padding: 13px 14px;
-  margin-bottom: 6px;
-  gap: 13px;
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  gap: 8px;
+  white-space: nowrap;
   border-radius: 12px;
   border: 0;
   background: transparent;
@@ -349,34 +348,23 @@ button, input, select, textarea {
 .main-content { padding: 28px 0 50px; }
 .main-content > *, .dashboard-grid > *, .avatar-editor-grid > *, .grid-2 > * { min-width: 0; }
 @media (max-width: 1050px) {
-  .workspace { grid-template-columns: 82px minmax(0,1fr); gap: 20px; }
-  .nav-item { flex-direction: column; gap: 4px; padding: 10px 0; font-size: 12px; }
+  .topnav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .nav-item { flex-direction: column; gap: 4px; padding: 7px 0; font-size: 12px; }
   .short-label { display: inline; }
   .full-label { display: none; }
   .count-pill { position: absolute; top: 2px; right: 4px; }
 }
 @media (max-width: 760px) {
-  .workspace { display: block; padding: 0 14px; }
-  .main-content { padding: 16px 0 calc(90px + env(safe-area-inset-bottom)); }
+  .workspace { padding: 0 14px; }
+  .main-content { padding: 16px 0 32px; }
   .topbar { min-height: 56px; padding: 9px 14px; gap: 8px; }
   .class-brand { font-size: 17px; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
   .class-brand span { width: 30px; height: 30px; border-radius: 10px; }
   .account { gap: 8px; font-size: 12px; }
   .account strong { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .account .btn { padding: 6px 8px; white-space: nowrap; }
-  .topnav {
-    position: fixed;
-    z-index: 21;
-    inset: auto 0 0;
-    height: auto;
-    display: grid;
-    grid-template-columns: repeat(6,1fr);
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
-    border: none;
-    border-top: 1px solid var(--border);
-    background: white;
-  }
-  .nav-item { margin: 0; font-size: 11px; gap: 3px; padding: 7px 0; }
+  .topnav { top: 56px; margin: 0 -14px; padding: 4px; }
+  .nav-item { font-size: 11px; gap: 3px; }
   .nav-item.active { background: transparent; color: var(--primary); }
   .nav-item:focus-visible { outline-offset: -3px; }
   .balance { display: none; }
