@@ -97,6 +97,23 @@
   }
 
   // ======================== RENDER ========================
+  function menuIcon(id) {
+    const icons = {
+      dashboard:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+      avatar:'M8 3 2 7l3 5 2-1v10h10V11l2 1 3-5-6-4a4 4 0 0 1-8 0Z',
+      titles:'M3 6l5 5 4-8 4 8 5-5-2 11H5ZM6 21h12',
+      coupons:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM15 8v2m0 4v2',
+      inventory:'M4 8h16l1 13H3ZM8 10V7a4 4 0 1 1 8 0v3',
+      classmates:'M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM1 20a6 6 0 0 1 12 0M15 4a4 4 0 0 1 0 8m1 3q6 0 6 5',
+      teacher_xp:'M4 4h16v17H4ZM8 12l3 3 5-6',
+      teacher_schedule:'M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18',
+      teacher_shop:'M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v8h14v-8',
+      teacher_students:'M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20a6 6 0 0 1 12 0M15 11h7m-3.5-3.5v7',
+      logo:'M3 6q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1ZM12 7v13'
+    };
+    return `<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[id]}"/></svg>`;
+  }
+
   function render() {
     if (!session) {
       renderLogin();
@@ -113,51 +130,36 @@
     const pendingProposals = state.titleProposals.filter((p) => p.status === 'pending').length;
     const requestedCoupons = state.userCoupons.filter((c) => c.status === 'requested').length;
 
-    const navItems = isTeacher
-      ? [
-          { id: 'teacher_xp', label: '📒 배움공책 · 경험치' },
-          { id: 'teacher_schedule', label: '📅 시간표 · 안내사항' },
-          { id: 'teacher_shop', label: `🛍️ 상점 · 승인함${pendingProposals + requestedCoupons > 0 ? ` (${pendingProposals + requestedCoupons})` : ''}` },
-          { id: 'teacher_students', label: '👥 학생 명단 · 엑셀' },
-          { id: 'classmates', label: '👫 우리반 친구들' },
-          { id: 'dashboard', label: '👀 학급 대시보드 보기' }
-        ]
-      : [
-          { id: 'dashboard', label: '🏠 대시보드' },
-          { id: 'avatar', label: '🎨 캐릭터 꾸미기' },
-          { id: 'titles', label: '🏷️ 칭호샵' },
-          { id: 'coupons', label: '🎟️ 쿠폰샵' },
-          { id: 'inventory', label: '🎒 내 보관함' },
-          { id: 'classmates', label: '👫 우리반 친구들' }
-        ];
-
+    const pending = pendingProposals + requestedCoupons;
+    const navItems = isTeacher ? [
+      ['teacher_xp','공책과 경험치','경험치'], ['teacher_schedule','시간표와 공지','시간표'],
+      ['teacher_shop','상점과 승인','상점'], ['teacher_students','학생 관리','학생'],
+      ['classmates','우리 반 친구들','친구'], ['dashboard','학생 화면 보기','미리보기']
+    ] : [
+      ['dashboard','홈','홈'], ['avatar','캐릭터 꾸미기','꾸미기'],
+      ['titles','칭호 상점','칭호'], ['coupons','쿠폰 상점','쿠폰'],
+      ['inventory','내 보관함','보관함'], ['classmates','우리 반 친구들','친구']
+    ];
     appEl.innerHTML = `
-      <div class="topbar">
-        <div class="topbar-left">
-          <span class="brand-badge">👾 ${esc(state.classroom.name)}</span>
-          <span class="muted">${isTeacher ? `👩‍🏫 ${esc(state.classroom.teacherName)} (교사 모드)` : `${student.number}번 ${esc(student.name)}`}</span>
-        </div>
-        <div class="topbar-right">
-          ${!isTeacher ? `<span class="pill-stat">🪙 ${student.coins} 코인</span>` : ''}
+      <header class="topbar">
+        <div class="class-brand"><span>${menuIcon('logo')}</span>${esc(state.classroom.name)}</div>
+        <div class="account">
+          <strong>${isTeacher ? esc(state.classroom.teacherName)+' · 교사' : student.number+'번 '+esc(student.name)}</strong>
+          ${isTeacher ? '' : `<span class="balance">${student.coins} 코인</span>`}
           <button class="btn btn-sm" id="logout-btn">로그아웃</button>
         </div>
-      </div>
-      <nav class="topnav" aria-label="주 메뉴">
-        <div class="topnav-inner">
-          ${navItems
-            .map(
-              (item) => `
-            <button class="nav-item ${currentTab === item.id ? 'active' : ''}" data-tab="${item.id}">
-              ${item.label}
-            </button>`
-            )
-            .join('')}
-        </div>
-      </nav>
+      </header>
       <div class="workspace">
+        <nav class="topnav" aria-label="주 메뉴">
+          ${navItems.map(([id,label,short])=>`
+            <button class="nav-item ${currentTab===id?'active':''}" data-tab="${id}"
+              ${currentTab===id?'aria-current="page"':''} aria-label="${label}${id==='teacher_shop'&&pending?' 대기 '+pending+'건':''}">
+              ${menuIcon(id)}<span class="full-label">${label}</span><span class="short-label">${short}</span>
+              ${id==='teacher_shop'&&pending?`<b class="count-pill">${pending}</b>`:''}
+            </button>`).join('')}
+        </nav>
         <main class="main-content" id="main-content"></main>
-      </div>
-    `;
+      </div>`;
 
     document.getElementById('logout-btn').onclick = () => {
       saveSession(null); excelPreview=null; excelImportMode="merge"; avatarDraft=null;
@@ -167,6 +169,7 @@
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.onclick = () => {
         currentTab = btn.dataset.tab;
+        window.scrollTo(0,0);
         if (currentTab === 'avatar' && student) {
           avatarDraft = {...window.PixelAvatar.splitSlots(student.avatarConfig)};
         }
@@ -198,9 +201,9 @@
       <div class="login-wrap">
         <div class="login-card">
           <div class="login-brand">
-            <div class="logo">👾</div>
+            <div class="logo">${menuIcon('logo')}</div>
             <h1 style="margin:6px 0 4px;">${esc(state.classroom.name)}</h1>
-            <p class="muted" style="margin:0;">학급코드 없이 이름과 4자리 PIN으로 바로 로그인하세요</p>
+            <p>내 계정을 선택하고 PIN 4자리를 입력하세요.</p>
           </div>
 
           <div class="tab-pills" style="justify-content:center;">
@@ -297,7 +300,7 @@
   function renderDashboard(el) {
     const student = getCurrentStudent() || state.students[0];
     const today = window.ClassStore.getLocalDateStr();
-    const todayDay = getInitialDay();
+
     const daySchedule = state.timetable
       .filter((t) => t.day === timetableDay)
       .sort((a, b) => a.period - b.period);
@@ -313,7 +316,7 @@
       profileHtml = `
         <div class="profile-hero">
           <div class="profile-hero-top">
-            ${window.PixelAvatar.renderPixelAvatar(student.avatarConfig, 116)}
+            <span class="portrait">${window.PixelAvatar.renderPixelAvatar(student.avatarConfig,100)}</span>
             <div>
               <div class="profile-title-badge">
                 ${equippedTitle ? `${equippedTitle.icon} ${esc(equippedTitle.name)}` : '🏷️ 칭호 미장착'}
@@ -325,7 +328,7 @@
 
           <div class="xp-wrap">
             <div class="xp-label-row">
-              <span>경험치 (다음 레벨까지)</span>
+              <span>경험치</span>
               <span>${lv.currentXp} / ${lv.neededXp} XP (${lv.percent}%)</span>
             </div>
             <div class="xp-track">
@@ -348,8 +351,8 @@
             session.role === 'student'
               ? `
             <div style="display:flex; gap:8px; margin-top:14px;">
-              <button class="btn btn-sm" style="flex:1;" id="go-avatar-btn">🎨 캐릭터 꾸미기</button>
-              <button class="btn btn-sm" style="flex:1;" id="go-shop-btn">🏷️ 칭호샵 가기</button>
+              <button class="btn btn-sm" style="flex:1" id="go-avatar-btn">캐릭터 꾸미기</button>
+              <button class="btn btn-sm" style="flex:1" id="go-shop-btn">칭호 상점</button>
             </div>
           `
               : ''
@@ -358,12 +361,19 @@
       `;
     }
 
+    const classmates = state.students.filter(s=>s.id!==session.studentId).sort((a,b)=>a.number-b.number);
     el.innerHTML = `
+      ${classmates.length?`<section class="class-strip" aria-label="우리 반 친구들">
+        <div class="strip-heading"><strong>우리 반 친구들</strong><button id="all-friends">모두 보기</button></div>
+        <div class="story-row">${classmates.map((s,i)=>`<button data-profile="${i}" aria-label="${s.number}번 ${esc(s.name)} 프로필">
+          <span class="portrait">${window.PixelAvatar.renderPixelAvatar(s.avatarConfig,70)}</span>
+          <span>${esc(s.name)}</span></button>`).join('')}</div>
+      </section>`:''}
       <div class="dashboard-grid">
         <div>
           ${profileHtml}
           <div class="card" style="margin-top:16px;">
-            <h3 style="margin-top:0;">📢 오늘의 안내사항</h3>
+            <h3 style="margin-top:0;">안내 사항</h3>
             ${
               todayNotices.length === 0
                 ? '<p class="muted">등록된 안내사항이 없습니다.</p>'
@@ -386,8 +396,7 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
-              <h3 style="margin:0;">📅 오늘의 시간표 & 활동</h3>
-              <span class="muted">오늘(${todayDay}요일) 기준 · 다른 요일도 미리 볼 수 있어요</span>
+              <h3 style="margin:0;">시간표와 활동</h3>
             </div>
             <div class="tab-pills" style="margin-bottom:0;">
               ${['월', '화', '수', '목', '금']
@@ -420,6 +429,12 @@
         </div>
       </div>
     `;
+
+    el.querySelectorAll('[data-profile]').forEach(btn=>{
+      btn.onclick=()=>showProfile(classmates[btn.dataset.profile]);
+    });
+    const allFriends=el.querySelector('#all-friends');
+    if(allFriends) allFriends.onclick=()=>document.querySelector('[data-tab="classmates"]').click();
 
     document.querySelectorAll('[data-tt-day]').forEach((btn) => {
       btn.onclick = () => {
@@ -859,13 +874,16 @@
       classmatesSort=ev.target.value;
       renderClassmates(el);
     };
-    el.querySelectorAll('[data-friend]').forEach(btn=>btn.onclick=()=>{
-      const s=sorted[btn.dataset.friend];
+    el.querySelectorAll('[data-friend]').forEach(btn=>{
+      btn.onclick=()=>showProfile(sorted[btn.dataset.friend]);
+    });
+  }
+
+  function showProfile(s) {
       openModal(esc(s.name),`<div style="text-align:center">
         ${window.PixelAvatar.renderPixelAvatar(s.avatarConfig,248)}
         <p>Lv. ${window.ClassStore.getLevelInfo(s.xp).level} · ${s.xp} XP</p>
         ${esc(s.job||'')} · ${esc(getEquippedTitle(s)?.name||'칭호 없음')}</div>`);
-    });
   }
 
   // ======================== TEACHER: XP & NOTEBOOK ========================
